@@ -8,6 +8,51 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>CANLI TV PRO — Apple CarPlay Edition</title>
+  <script id="ctv-bootstrap">
+    /* Güncelleme yükleyici: GitHub'dan indirilen yeni sürüm kayıtlıysa ve bu dosyadan yeniyse
+       onu tam ekran bir çerçevede çalıştırır (aynı kaynak olduğu için kayıtlı yayınlar korunur).
+       Sorun olursa adresin sonuna ?reset ekleyerek orijinal sürüme dönebilirsiniz. */
+    (function () {
+      try {
+        if (window.parent !== window) return; // zaten çerçevenin içindeyiz
+        var KEY_HTML = 'ctv_pro_update_html', KEY_META = 'ctv_pro_update_meta';
+        var FILE_V = '2026.12.02.2';
+        if (/[?&]reset(=|&|$)/.test(location.search)) {
+          localStorage.removeItem(KEY_HTML); localStorage.removeItem(KEY_META);
+          return;
+        }
+        var cmp = function (a, b) {
+          var x = String(a).split('.'), y = String(b).split('.');
+          for (var i = 0; i < Math.max(x.length, y.length); i++) {
+            var d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0);
+            if (d) return d > 0 ? 1 : -1;
+          }
+          return 0;
+        };
+        var meta = JSON.parse(localStorage.getItem(KEY_META) || 'null');
+        var html = localStorage.getItem(KEY_HTML);
+        if (!meta || !meta.version || !html || html.indexOf('CANLI TV PRO') < 0) return;
+        if (cmp(meta.version, FILE_V) < 0) return; // bu dosya daha yeni: kayıtlı güncellemeyi kullanma
+        html = html.replace(/<script id="ctv-bootstrap">[\s\S]*?<\/script>/, '');
+        window.__CTV_OVERRIDE_ACTIVE = true;
+        document.addEventListener('DOMContentLoaded', function () {
+          var wrap = document.createElement('div');
+          wrap.id = 'ctv-override-wrap';
+          wrap.style.cssText = 'position:fixed;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);z-index:2147483647;background:#07090e;';
+          var fr = document.createElement('iframe');
+          fr.id = 'ctv-override-frame';
+          fr.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; screen-wake-lock; encrypted-media');
+          fr.setAttribute('allowfullscreen', '');
+          fr.style.cssText = 'display:block;width:100%;height:100%;border:0;';
+          fr.srcdoc = html;
+          wrap.appendChild(fr);
+          document.documentElement.style.background = '#07090e';
+          document.body.style.overflow = 'hidden';
+          document.body.appendChild(wrap);
+        });
+      } catch (e) { /* hata olursa normal dosya çalışır */ }
+    })();
+  </script>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <!-- HLS.js Canlı Yayın Motoru -->
@@ -141,9 +186,143 @@
       height: 100dvh !important;
       padding: 0 !important;
     }
+
+    /* ====== TEMALAR ====== */
+    :root{--a3:125 211 252;--a4:56 189 248;--a5:14 165 233;--a6:2 132 199;--a7:3 105 161;--s3:165 180 252;--s4:129 140 248;--s5:99 102 241;--s6:79 70 229;--s7:67 56 202;}
+    html[data-theme="dark"]{--a3:125 211 252;--a4:56 189 248;--a5:14 165 233;--a6:2 132 199;--a7:3 105 161;--s3:165 180 252;--s4:129 140 248;--s5:99 102 241;--s6:79 70 229;--s7:67 56 202;}
+    html[data-theme="light"]{--a3:125 211 252;--a4:56 189 248;--a5:14 165 233;--a6:2 132 199;--a7:3 105 161;--s3:165 180 252;--s4:129 140 248;--s5:99 102 241;--s6:79 70 229;--s7:67 56 202;}
+    html[data-theme="amoled"]{--a3:103 232 249;--a4:34 211 238;--a5:6 182 212;--a6:8 145 178;--a7:14 116 144;--s3:147 197 253;--s4:96 165 250;--s5:59 130 246;--s6:37 99 235;--s7:29 78 216;}
+    html[data-theme="amoled"] body{background:radial-gradient(circle at 20% 20%, rgba(6,182,212,.14), transparent 40%), radial-gradient(circle at 85% 85%, rgba(59,130,246,.10), transparent 42%), #000;}
+    html[data-theme="amoled"].dark .cp-card{background:rgba(8,8,10,.92);}
+    html[data-theme="emerald"]{--a3:110 231 183;--a4:52 211 153;--a5:16 185 129;--a6:5 150 105;--a7:4 120 87;--s3:94 234 212;--s4:45 212 191;--s5:20 184 166;--s6:13 148 136;--s7:15 118 110;}
+    html[data-theme="emerald"] body{background:radial-gradient(circle at 18% 20%, rgba(16,185,129,.30), transparent 42%), radial-gradient(circle at 85% 80%, rgba(20,184,166,.22), transparent 45%), linear-gradient(135deg,#04100b 0%,#0a1f17 50%,#050f0b 100%);}
+    html[data-theme="emerald"].dark .cp-card{background:rgba(10,30,23,.80);}
+    html[data-theme="sunset"]{--a3:253 186 116;--a4:251 146 60;--a5:249 115 22;--a6:234 88 12;--a7:194 65 12;--s3:253 164 175;--s4:251 113 133;--s5:244 63 94;--s6:225 29 72;--s7:190 18 60;}
+    html[data-theme="sunset"] body{background:radial-gradient(circle at 15% 20%, rgba(249,115,22,.30), transparent 42%), radial-gradient(circle at 85% 80%, rgba(244,63,94,.26), transparent 45%), linear-gradient(135deg,#120807 0%,#1f0f12 50%,#10070a 100%);}
+    html[data-theme="sunset"].dark .cp-card{background:rgba(34,17,16,.80);}
+    html[data-theme="violet"]{--a3:196 181 253;--a4:167 139 250;--a5:139 92 246;--a6:124 58 237;--a7:109 40 217;--s3:240 171 252;--s4:232 121 249;--s5:217 70 239;--s6:192 38 211;--s7:162 28 175;}
+    html[data-theme="violet"] body{background:radial-gradient(circle at 18% 20%, rgba(139,92,246,.32), transparent 42%), radial-gradient(circle at 85% 80%, rgba(217,70,239,.22), transparent 45%), linear-gradient(135deg,#0b0714 0%,#150d24 50%,#0a0613 100%);}
+    html[data-theme="violet"].dark .cp-card{background:rgba(26,16,40,.80);}
+    html[data-theme="crimson"]{--a3:252 165 165;--a4:248 113 113;--a5:239 68 68;--a6:220 38 38;--a7:185 28 28;--s3:252 211 77;--s4:251 191 36;--s5:245 158 11;--s6:217 119 6;--s7:180 83 9;}
+    html[data-theme="crimson"] body{background:radial-gradient(circle at 18% 20%, rgba(239,68,68,.30), transparent 42%), radial-gradient(circle at 85% 80%, rgba(245,158,11,.18), transparent 45%), linear-gradient(135deg,#12060a 0%,#1d0b10 50%,#10060a 100%);}
+    html[data-theme="crimson"].dark .cp-card{background:rgba(34,13,17,.80);}
+    html .accent-sky-500{accent-color:rgb(var(--a5))}
+    html .bg-indigo-400{background-color:rgb(var(--s4) / var(--tw-bg-opacity,1))}
+    html .bg-indigo-500{background-color:rgb(var(--s5) / var(--tw-bg-opacity,1))}
+    html .bg-indigo-500\/20{background-color:rgb(var(--s5) / 0.2)}
+    html .bg-sky-400{background-color:rgb(var(--a4) / var(--tw-bg-opacity,1))}
+    html .bg-sky-500{background-color:rgb(var(--a5) / var(--tw-bg-opacity,1))}
+    html .bg-sky-500\/15{background-color:rgb(var(--a5) / 0.15)}
+    html .bg-sky-500\/20{background-color:rgb(var(--a5) / 0.2)}
+    html .bg-sky-500\/25{background-color:rgb(var(--a5) / 0.25)}
+    html .bg-sky-500\/5{background-color:rgb(var(--a5) / 0.05)}
+    html .border-indigo-500\/30{border-color:rgb(var(--s5) / 0.3)}
+    html .border-sky-400\/35{border-color:rgb(var(--a4) / 0.35)}
+    html .border-sky-500{border-color:rgb(var(--a5) / var(--tw-border-opacity,1))}
+    html .border-sky-500\/50{border-color:rgb(var(--a5) / 0.5)}
+    html .border-sky-500\/60{border-color:rgb(var(--a5) / 0.6)}
+    html.dark .dark\:text-indigo-300{color:rgb(var(--s3) / var(--tw-text-opacity,1))}
+    html.dark .dark\:text-sky-400{color:rgb(var(--a4) / var(--tw-text-opacity,1))}
+    html .focus\:ring-sky-500:focus{--tw-ring-color:rgb(var(--a5) / var(--tw-ring-opacity,1))}
+    html .from-sky-400{--tw-gradient-from:rgb(var(--a4)) var(--tw-gradient-from-position)}
+    html .from-sky-500{--tw-gradient-from:rgb(var(--a5)) var(--tw-gradient-from-position)}
+    html .hover\:bg-indigo-400:hover{background-color:rgb(var(--s4) / var(--tw-bg-opacity,1))}
+    html .hover\:bg-sky-400:hover{background-color:rgb(var(--a4) / var(--tw-bg-opacity,1))}
+    html .hover\:bg-sky-500:hover{background-color:rgb(var(--a5) / var(--tw-bg-opacity,1))}
+    html .hover\:bg-sky-500\/10:hover{background-color:rgb(var(--a5) / 0.1)}
+    html .hover\:bg-sky-500\/25:hover{background-color:rgb(var(--a5) / 0.25)}
+    html .hover\:bg-sky-500\/45:hover{background-color:rgb(var(--a5) / 0.45)}
+    html .hover\:text-sky-400:hover{color:rgb(var(--a4) / var(--tw-text-opacity,1))}
+    html .shadow-sky-500\/25{--tw-shadow-color:rgb(var(--a5) / 0.25);--tw-shadow:var(--tw-shadow-colored)}
+    html .shadow-sky-500\/30{--tw-shadow-color:rgb(var(--a5) / 0.3);--tw-shadow:var(--tw-shadow-colored)}
+    html .text-indigo-600{color:rgb(var(--s6) / var(--tw-text-opacity,1))}
+    html .text-sky-300{color:rgb(var(--a3) / var(--tw-text-opacity,1))}
+    html .text-sky-400{color:rgb(var(--a4) / var(--tw-text-opacity,1))}
+    html .text-sky-500{color:rgb(var(--a5) / var(--tw-text-opacity,1))}
+    html .text-sky-600{color:rgb(var(--a6) / var(--tw-text-opacity,1))}
+    html .to-indigo-600{--tw-gradient-to:rgb(var(--s6)) var(--tw-gradient-to-position)}
+    html .to-indigo-700{--tw-gradient-to:rgb(var(--s7)) var(--tw-gradient-to-position)}
+    html .to-sky-700{--tw-gradient-to:rgb(var(--a7)) var(--tw-gradient-to-position)}
+
+    /* ====== EKRAN UYUMU: araç multimedya ekranlarında taşma olmasın ====== */
+    html { height: 100%; overflow: hidden; font-size: clamp(13px, 2.2vmin, 16px); }
+    main, #dashboardView > div, #searchView, #appGridView, #channelBrowserView { min-width: 0; min-height: 0; }
+    #playerCard video { max-width: 100%; max-height: 100%; }
+    #searchResultsGrid, #browserGrid, #quickChannelList { min-height: 0; }
+    #searchView .relative.flex-1 { min-width: 0; }
+    #statusToast > div { max-width: 92vw; }
+    #sourceModal > div, #settingsModal > div { max-height: 92vh; max-height: 92dvh; overflow-y: auto; }
+    #sourceModal, #settingsModal { overflow: hidden; }
+
+    @media (max-height: 600px) {
+      #carplayDock { width: 64px !important; padding-top: 6px; padding-bottom: 6px; }
+      #carplayDock .cp-btn { height: 34px !important; width: 42px !important; margin-top: 0 !important; }
+      #dockDate, .dock-net { display: none !important; }
+      #dockClock { font-size: 15px !important; }
+      #carplayDock > div:last-child { gap: 6px !important; }
+      main { padding: 8px !important; }
+    }
+    @media (max-height: 560px) {
+      #dashboardView { gap: 8px !important; }
+      #dashboardView .cp-card { border-radius: 16px; }
+      #dashboardView > div:last-child > .cp-card { padding: 8px !important; }
+      #npLogoBox { width: 36px !important; height: 36px !important; font-size: 11px !important; }
+      #npTitle { font-size: 14px !important; }
+      #dashboardView .grid.grid-cols-3 button { height: 36px !important; }
+      #radioVisualizer { padding-top: 46px !important; padding-bottom: 46px !important; }
+      #radioCoverOuter { width: 56px !important; height: 56px !important; margin-bottom: 6px !important; }
+      #eqBarsContainer { height: 26px !important; margin-bottom: 8px !important; }
+      #radioSubtitle { margin-bottom: 8px !important; }
+      #carplayTouchKeyboard { padding-top: 4px !important; }
+      #carplayTouchKeyboard button { height: 30px !important; font-size: 12px !important; }
+      #searchView, #channelBrowserView { padding: 8px !important; }
+      #appGridView h1 { font-size: 16px !important; }
+    }
+    @media (max-height: 460px) {
+      #recentDockContainer { display: none !important; }
+      #dashQuickFilterWrap, #radioSubtitle, #eqBarsContainer { display: none !important; }
+      #dashboardView .grid.grid-cols-3 button { height: 32px !important; }
+    }
+    @media (max-width: 420px) {
+      #radioVisualizer .flex.items-center.gap-2 { flex-wrap: wrap; justify-content: center; }
+    }
+
+    /* ====== ARAYÜZ BOYUTU & OYNATICI PERFORMANSI ====== */
+    :root { --ui: 1.18; --ui-eff: var(--ui); }
+    html.ui-size-1 { --ui: 1; }
+    html.ui-size-2 { --ui: 1.18; }
+    html.ui-size-3 { --ui: 1.38; }
+    @media (max-height: 560px) { :root { --ui-eff: calc(1 + (var(--ui) - 1) * 0.5); } }
+    html { font-size: calc(clamp(13px, 2.2vmin, 16px) * var(--ui-eff)); }
+
+    html #carplayDock { width: calc(78px * var(--ui-eff)) !important; }
+    html #carplayDock .cp-btn { height: calc(40px * var(--ui-eff)) !important; width: calc(46px * var(--ui-eff)) !important; }
+    html #carplayDock #carplayHomeBtn { height: calc(44px * var(--ui-eff)) !important; width: calc(52px * var(--ui-eff)) !important; }
+    html #hudTop button.cp-btn { width: calc(40px * var(--ui-eff)) !important; height: calc(40px * var(--ui-eff)) !important; }
+    html #dashboardView .grid.grid-cols-3 button { height: calc(46px * var(--ui-eff)) !important; }
+    html #volumeSlider { height: calc(6px * var(--ui-eff)); }
+    html #muteBtn { padding: calc(4px * var(--ui-eff)); }
+    #streamTypeBadge { cursor: pointer; }
+
+    /* Video kartında ağır "buzlu cam" efektini kapat: donma ve bulanıklığı azaltır */
+    #playerCard { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+    /* Görüntü oranı */
+    html.fit-cover #videoPlayer { object-fit: cover !important; }
+    html.fit-fill #videoPlayer { object-fit: fill !important; }
+    /* Netlik filtreleri */
+    html.sharpen-vivid #videoPlayer { filter: contrast(1.08) saturate(1.12) brightness(1.02); }
+    html.sharpen-soft #videoPlayer { filter: url(#ctvSharpSoft) contrast(1.04); }
+    html.sharpen-strong #videoPlayer { filter: url(#ctvSharpStrong) contrast(1.06); }
   </style>
 </head>
 <body class="carplay-wallpaper-dark text-slate-900 dark:text-white flex select-none">
+
+  <!-- Netlik filtreleri (Ayarlar > Netlik) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="ctvSharpSoft"><feConvolveMatrix order="3" kernelMatrix="0 -0.5 0 -0.5 3 -0.5 0 -0.5 0" preserveAlpha="true"/></filter>
+    <filter id="ctvSharpStrong"><feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 5 -1 0 -1 0" preserveAlpha="true"/></filter>
+  </svg>
 
   <!-- ===================================================================== -->
   <!-- 1. SOL KENAR: SABİT DİKEY APPLE CARPLAY DOCK ÇUBUĞU                    -->
@@ -155,7 +334,7 @@
       <div id="dockClock" class="text-[18px] sm:text-[20px] font-extrabold tracking-tight leading-none">17:00</div>
       <div id="dockDate" class="text-[9.5px] font-semibold text-white/65 mt-1 tracking-wide uppercase">SAL • 1 ARA</div>
 
-      <div class="flex items-center justify-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-white/10">
+      <div class="dock-net flex items-center justify-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-white/10">
         <svg class="w-3 h-3 text-emerald-400" viewBox="0 0 20 16" fill="currentColor">
           <rect x="1" y="11" width="3" height="4" rx="1"/>
           <rect x="6" y="8" width="3" height="7" rx="1"/>
@@ -185,15 +364,9 @@
 
     <!-- Alt Bölüm: Gece/Gündüz Modu + Kaynak Ekle (+) + Dashboard/App Grid Tuşu -->
     <div class="flex flex-col items-center gap-2 w-full">
-      <button type="button" onclick="toggleTheme()" id="themeBtn" title="Gece / Gündüz CarPlay Modu"
-        class="cp-btn w-11 h-10 rounded-2xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-amber-300 transition">
-        <svg id="themeIconSun" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="4"/>
-          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-        </svg>
-        <svg id="themeIconMoon" class="w-5 h-5 hidden text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
+      <button type="button" onclick="openSettingsModal()" id="settingsBtn" title="Ayarlar"
+        class="cp-btn w-11 h-10 rounded-2xl bg-amber-500/25 hover:bg-amber-500/45 border border-amber-400/35 flex items-center justify-center text-amber-300 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
       </button>
 
       <button type="button" onclick="openSourceModal()" title="M3U / Xtream / Özel Yayın Ekle"
@@ -246,7 +419,7 @@
       <!-- SOL: BÜYÜK CANLI TV / RADYO OYNATICI KARTI -->
       <div id="playerCard" class="cp-card rounded-carplay w-full md:w-[60%] h-[50%] md:h-full relative overflow-hidden flex flex-col justify-between">
 
-        <video id="videoPlayer" playsinline autoplay class="w-full h-full object-contain bg-black"></video>
+        <video id="videoPlayer" playsinline autoplay preload="auto" class="w-full h-full object-contain bg-black"></video>
 
         <!-- Radyo Modu: Dijital FM MHz Frekans Göstergesi & Animasyonlu Ekolayzer -->
         <div id="radioVisualizer" class="hidden absolute inset-0 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex flex-col items-center justify-center px-5 pt-16 pb-16 text-white">
@@ -301,7 +474,7 @@
         </div>
 
         <!-- Üst HUD -->
-        <div class="absolute top-0 inset-x-0 p-3 sm:p-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent flex items-center justify-between gap-2 z-20">
+        <div id="hudTop" class="absolute top-0 inset-x-0 p-3 sm:p-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent flex items-center justify-between gap-2 z-20">
           <div class="flex items-center gap-2.5 min-w-0">
             <span id="liveBadge" class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-extrabold tracking-wider flex items-center gap-1.5 shrink-0 shadow">
               <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
@@ -328,6 +501,11 @@
               </svg>
             </button>
 
+            <button type="button" onclick="openSettingsModal()" title="Ayarlar"
+              class="cp-btn w-10 h-10 rounded-xl bg-black/50 hover:bg-black/75 border border-white/15 flex items-center justify-center text-white transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+            </button>
+
             <button type="button" onclick="toggleVideoFullscreen()" title="Tam Ekran"
               class="cp-btn w-10 h-10 rounded-xl bg-black/50 hover:bg-black/75 border border-white/15 flex items-center justify-center text-white transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -338,7 +516,7 @@
         </div>
 
         <!-- Alt HUD -->
-        <div class="absolute bottom-0 inset-x-0 p-3 sm:p-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-center justify-between gap-3 z-20">
+        <div id="hudBottom" class="absolute bottom-0 inset-x-0 p-3 sm:p-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-center justify-between gap-3 z-20">
           <div class="flex items-center gap-2 bg-black/55 backdrop-blur-md px-3 py-1.5 rounded-2xl border border-white/15">
             <button type="button" onclick="toggleMute()" id="muteBtn" class="text-white hover:text-sky-400 transition p-1">
               <svg id="volIconOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -352,7 +530,7 @@
               class="w-20 sm:w-28 accent-sky-500 cursor-pointer h-1.5 bg-white/30 rounded-lg">
           </div>
 
-          <span id="streamTypeBadge" class="px-2.5 py-1 rounded-xl bg-white/15 text-white/90 text-[11px] font-semibold backdrop-blur-md border border-white/10">
+          <span id="streamTypeBadge" onclick="cycleQuality()" title="Görüntü kalitesini değiştir (dokun)" class="px-3 py-1.5 rounded-xl bg-white/15 text-white/90 text-xs font-bold backdrop-blur-md border border-white/10">
             HAFIZA BOŞ
           </span>
         </div>
@@ -426,7 +604,7 @@
             </button>
           </div>
 
-          <div class="relative mb-2 shrink-0">
+          <div id="dashQuickFilterWrap" class="relative mb-2 shrink-0">
             <input id="dashboardQuickFilter" type="text" oninput="renderQuickChannelList()" placeholder="Hafızadaki TV veya radyoda filtrele..."
               class="w-full pl-8 pr-7 py-1.5 rounded-xl bg-slate-100/90 dark:bg-white/10 border border-slate-300/60 dark:border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500">
             <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -537,7 +715,7 @@
       </div>
 
       <div class="flex-1 overflow-y-auto cp-scroll flex items-center justify-center py-2">
-        <div id="appGridContainer" class="grid grid-cols-3 sm:grid-cols-6 gap-4 sm:gap-5 w-full max-w-5xl mx-auto"></div>
+        <div id="appGridContainer" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-4 sm:gap-5 w-full max-w-5xl mx-auto"></div>
       </div>
 
       <div class="flex items-center justify-center gap-2 pt-2">
@@ -688,35 +866,89 @@
   <!-- MODAL 2: CARPLAY SİSTEM AYARLARI                                      -->
   <!-- ===================================================================== -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
-    <div class="cp-card rounded-carplay w-full max-w-md p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-white/10">
-        <h3 class="text-lg font-extrabold">CarPlay Sistem Ayarları</h3>
-        <button type="button" onclick="closeSettingsModal()" class="cp-btn w-10 h-10 rounded-2xl bg-slate-200/80 dark:bg-white/10 flex items-center justify-center font-bold">✕</button>
+    <div class="cp-card rounded-carplay w-full max-w-4xl p-4 sm:p-6 cp-scroll">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/70 dark:border-white/10">
+        <h3 class="text-xl font-extrabold">⚙ Ayarlar</h3>
+        <button type="button" onclick="closeSettingsModal()" class="cp-btn w-12 h-12 rounded-2xl bg-slate-200/80 dark:bg-white/10 flex items-center justify-center font-bold text-lg">✕</button>
       </div>
 
-      <div class="space-y-3">
-        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5">
-          <div>
-            <p class="text-sm font-bold">Görünüm Teması</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Gece / Gündüz kokpit modu</p>
+      <div class="grid md:grid-cols-2 gap-3">
+        <div class="space-y-3">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-500 dark:text-sky-400">Görüntü ve Yayın</p>
+          <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5">
+            <p class="text-sm font-bold">Görüntü Kalitesi</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Net değilse "En Yüksek" veya 1080p; donuyorsa 480p / 720p seçin.</p>
+            <div id="set_quality" class="flex flex-wrap gap-1.5"></div>
           </div>
-          <button type="button" onclick="toggleTheme()" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold">Değiştir</button>
+          <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5">
+            <p class="text-sm font-bold">Donma Önleme (Tampon)</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Kararlı: önceden daha çok yükler, donmayı azaltır (yayın birkaç sn geriden gelir).</p>
+            <div id="set_buffer" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5">
+            <p class="text-sm font-bold">Netlik Filtresi</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Görüntüyü daha canlı / keskin gösterir. "Çok Keskin" zayıf cihazı yorabilir.</p>
+            <div id="set_sharpen" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5">
+            <p class="text-sm font-bold">Görüntü Oranı</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Sığdır: siyah kenarlı • Doldur: ekranı kaplar (kırpar) • Uzat: gerer.</p>
+            <div id="set_fit" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5">
+            <p class="text-sm font-bold">Otomatik Yeniden Bağlan</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Yayın yaklaşık 7 sn takılırsa kendiliğinden toparlar.</p>
+            <div id="set_autoReconnect" class="flex flex-wrap gap-1.5"></div>
+          </div>
         </div>
 
-        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5">
-          <div>
-            <p class="text-sm font-bold">Ekran Düzeni</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Bölünmüş Dashboard veya App Grid</p>
+        <div class="space-y-3">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-500 dark:text-sky-400">Arayüz</p>
+          <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5">
+            <p class="text-sm font-bold">Buton Boyutu</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Butonları ve yazıları büyütür. Ekrana sığmazsa küçültün.</p>
+            <div id="set_uiSize" class="flex flex-wrap gap-1.5"></div>
           </div>
-          <button type="button" onclick="toggleCarPlayView(); closeSettingsModal();" class="px-3.5 py-2 rounded-xl bg-indigo-500 text-white text-xs font-bold">Geçiş Yap</button>
-        </div>
+          <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <p class="text-sm font-bold">Görünüm Teması</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Renk ve gece / gündüz modunu seçin</p>
+              </div>
+              <button type="button" onclick="toggleTheme()" class="cp-btn px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold">Sonraki</button>
+            </div>
+            <div id="themePicker" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
 
-        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5">
-          <div>
-            <p class="text-sm font-bold">Hafıza Durumu</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Yalnızca kaydedilen / favorilenen yayınlar saklanır</p>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-500 dark:text-sky-400 pt-1">Sistem</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="openSourceModal(); closeSettingsModal();" class="cp-btn py-3 rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 text-xs font-extrabold">+ Kaynak Ekle (M3U / Xtream)</button>
+            <button type="button" onclick="toggleCarPlayView(); closeSettingsModal();" class="cp-btn py-3 rounded-2xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold">Ekran Düzeni Değiştir</button>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-500 text-xs font-bold">Aktif</span>
+
+          <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-bold">Uygulama Güncelleme</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">GitHub'a yüklediğiniz yeni kodu indirir • Sürüm <strong id="appVersionLabel">-</strong></p>
+              </div>
+              <button type="button" id="updateSettingsBtn" onclick="checkAndApplyUpdate()" class="cp-btn shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Güncelle</button>
+            </div>
+            <input id="updateUrlInput" type="url" placeholder="https://kullanici.github.io/depo/"
+              class="mt-2 w-full px-3 py-2 rounded-xl bg-white/80 dark:bg-white/10 border border-slate-300/70 dark:border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <p id="updateStatusText" class="text-xs font-semibold mt-2 text-slate-500 dark:text-slate-400">Hazır</p>
+            <button type="button" onclick="resetToOriginalVersion()" class="mt-1 text-[11px] font-bold text-rose-500 hover:underline">Orijinal sürüme dön</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-100/80 dark:bg-white/5">
+            <div>
+              <p class="text-sm font-bold">Hafıza</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Yalnızca kaydedilen / favorilenen yayınlar saklanır</p>
+            </div>
+            <button type="button" onclick="clearSavedMemory()" class="cp-btn shrink-0 px-3.5 py-2.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-extrabold">Temizle</button>
+          </div>
+
+          <button type="button" onclick="resetAppSettings()" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:underline">Ayarları varsayılana döndür</button>
         </div>
       </div>
     </div>
@@ -729,6 +961,154 @@
     // -----------------------------------------------------------------------
     // 1. BOŞ HAFIZA MODELİ: savedTV VE savedRadio BAŞLANGIÇTA BOŞTUR
     // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
+    // GÜNCELLEME (GitHub Pages'ten yeni kodu indir ve uygula)
+    // -----------------------------------------------------------------------
+    const APP_VERSION = '2026.12.02.2';
+    const UPDATE_DEFAULT_URL = 'https://halilmerinos-sudo.github.io/-CAR-PLAY-G-NCELLEME/';
+    const UPDATE_KEYS = { URL: 'ctv_pro_update_url', HTML: 'ctv_pro_update_html', META: 'ctv_pro_update_meta' };
+    let updateBusy = false;
+
+    function lsGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function getUpdateUrl() {
+      return (lsGet(UPDATE_KEYS.URL) || UPDATE_DEFAULT_URL).trim();
+    }
+
+    function readUpdateMeta() {
+      try { return JSON.parse(lsGet(UPDATE_KEYS.META) || 'null'); } catch (e) { return null; }
+    }
+
+    function compareVersions(a, b) {
+      const pa = String(a).split('.').map(n => parseInt(n, 10) || 0);
+      const pb = String(b).split('.').map(n => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        const d = (pa[i] || 0) - (pb[i] || 0);
+        if (d) return d > 0 ? 1 : -1;
+      }
+      return 0;
+    }
+
+    function hashText(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+      return (h >>> 0).toString(16) + '-' + str.length;
+    }
+
+    function setUpdateStatus(msg, kind) {
+      const el = document.getElementById('updateStatusText');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'text-xs font-semibold mt-2 ' + (kind === 'error' ? 'text-rose-500' : kind === 'ok' ? 'text-emerald-500' : 'text-slate-500 dark:text-slate-400');
+    }
+
+    function updateNotify(msg, kind) {
+      setUpdateStatus(msg, kind);
+      showToast(msg);
+    }
+
+    function setUpdateBusy(busy) {
+      updateBusy = busy;
+      const icon = document.getElementById('updateIcon');
+      if (icon) icon.classList.toggle('animate-spin', busy);
+      const btn = document.getElementById('updateSettingsBtn');
+      if (btn) { btn.disabled = busy; btn.textContent = busy ? 'Kontrol ediliyor...' : 'Güncelle'; }
+    }
+
+    function refreshUpdateUi() {
+      setText('appVersionLabel', APP_VERSION);
+      const inp = document.getElementById('updateUrlInput');
+      if (inp && !inp.value) inp.value = getUpdateUrl();
+      const meta = readUpdateMeta();
+      if (meta && meta.version && meta.version === APP_VERSION && meta.time) {
+        setUpdateStatus('GitHub sürümü çalışıyor • ' + new Date(meta.time).toLocaleString('tr-TR'), 'ok');
+      }
+    }
+
+    async function checkAndApplyUpdate() {
+      if (updateBusy) return;
+
+      const inp = document.getElementById('updateUrlInput');
+      const url = ((inp && inp.value.trim()) || getUpdateUrl()).trim();
+      if (!/^https?:\/\//i.test(url)) {
+        updateNotify('Geçerli bir GitHub adresi girin (https://...)', 'error');
+        return;
+      }
+      try { localStorage.setItem(UPDATE_KEYS.URL, url); } catch (e) {}
+
+      setUpdateBusy(true);
+      updateNotify('Güncelleme kontrol ediliyor...');
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
+      try {
+        const bust = url + (url.indexOf('?') === -1 ? '?' : '&') + '_ctv=' + Date.now();
+        const res = await fetch(bust, { cache: 'no-store', signal: ctrl.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+
+        if (text.length < 5000 || text.indexOf('CANLI TV PRO') === -1) {
+          updateNotify('Bu adreste geçerli bir uygulama dosyası bulunamadı', 'error');
+          return;
+        }
+
+        const vMatch = text.match(/const APP_VERSION = '([^']+)'/);
+        if (!vMatch || text.indexOf('id="ctv-bootstrap"') === -1) {
+          updateNotify('GitHub\u2019daki dosya eski sürüm (güncelleme özelliği yok). Yeni HTML dosyasını GitHub\u2019a yükleyin.', 'error');
+          return;
+        }
+
+        const remoteVersion = vMatch[1];
+        const remoteHash = hashText(text);
+        const meta = readUpdateMeta();
+        const cmp = compareVersions(remoteVersion, APP_VERSION);
+
+        if (cmp === 0 && (!meta || meta.hash === remoteHash)) {
+          updateNotify('Zaten güncel (sürüm ' + APP_VERSION + ')', 'ok');
+          return;
+        }
+        if (cmp < 0 && !window.confirm('GitHub sürümü (' + remoteVersion + ') çalışan sürümden (' + APP_VERSION + ') daha eski. Yine de uygulansın mı?')) {
+          setUpdateStatus('İptal edildi');
+          return;
+        }
+
+        try {
+          localStorage.setItem(UPDATE_KEYS.HTML, text);
+          localStorage.setItem(UPDATE_KEYS.META, JSON.stringify({ version: remoteVersion, hash: remoteHash, url: url, time: Date.now() }));
+        } catch (e) {
+          updateNotify('Güncelleme kaydedilemedi (tarayıcı depolaması dolu)', 'error');
+          return;
+        }
+
+        updateNotify('Sürüm ' + remoteVersion + ' yüklendi, uygulama yeniden başlıyor...', 'ok');
+        setTimeout(reloadApp, 1000);
+      } catch (e) {
+        updateNotify(e && e.name === 'AbortError' ? 'Zaman aşımı: GitHub\u2019a ulaşılamadı' : 'Güncelleme indirilemedi. İnternet bağlantısını ve adresi kontrol edin.', 'error');
+      } finally {
+        clearTimeout(timer);
+        setUpdateBusy(false);
+      }
+    }
+
+    function reloadApp() {
+      try {
+        if (window.parent && window.parent !== window) { window.parent.location.reload(); return; }
+      } catch (e) {}
+      location.reload();
+    }
+
+    function resetToOriginalVersion() {
+      if (!window.confirm('GitHub\u2019dan indirilen güncelleme silinsin ve dosyadaki orijinal sürüme dönülsün mü? (Kayıtlı yayınlar silinmez)')) return;
+      try {
+        localStorage.removeItem(UPDATE_KEYS.HTML);
+        localStorage.removeItem(UPDATE_KEYS.META);
+      } catch (e) {}
+      showToast('Orijinal sürüme dönülüyor...');
+      setTimeout(reloadApp, 700);
+    }
+
     const STORAGE_KEYS = {
       SAVED_TV: 'savedTV',
       SAVED_RADIO: 'savedRadio',
@@ -1070,33 +1450,98 @@
       setText('dockDate', `${days[now.getDay()]} • ${now.getDate()} ${months[now.getMonth()]}`);
     }
 
-    function applyTheme(mode) {
+    const THEMES = [
+      {
+        "id": "dark",
+        "name": "Gece",
+        "base": "dark",
+        "meta": "#07090e",
+        "swatch": "linear-gradient(135deg,#0a84ff,#0d121d)"
+      },
+      {
+        "id": "light",
+        "name": "Gündüz",
+        "base": "light",
+        "meta": "#dce4f2",
+        "swatch": "linear-gradient(135deg,#dce4f2,#0ea5e9)"
+      },
+      {
+        "id": "amoled",
+        "name": "AMOLED",
+        "base": "dark",
+        "meta": "#000000",
+        "swatch": "linear-gradient(135deg,#000000,#06b6d4)"
+      },
+      {
+        "id": "emerald",
+        "name": "Zümrüt",
+        "base": "dark",
+        "meta": "#04100b",
+        "swatch": "linear-gradient(135deg,#10b981,#04100b)"
+      },
+      {
+        "id": "sunset",
+        "name": "Gün Batımı",
+        "base": "dark",
+        "meta": "#120807",
+        "swatch": "linear-gradient(135deg,#f97316,#f43f5e)"
+      },
+      {
+        "id": "violet",
+        "name": "Mor Gece",
+        "base": "dark",
+        "meta": "#0b0714",
+        "swatch": "linear-gradient(135deg,#8b5cf6,#d946ef)"
+      },
+      {
+        "id": "crimson",
+        "name": "Kırmızı",
+        "base": "dark",
+        "meta": "#12060a",
+        "swatch": "linear-gradient(135deg,#ef4444,#f59e0b)"
+      }
+    ];
+
+    function renderThemePicker(activeId) {
+      const el = document.getElementById('themePicker');
+      if (!el) return;
+      el.innerHTML = THEMES.map(t => `
+        <button type="button" onclick="applyTheme('${t.id}'); showToast('Tema: ${t.name}')"
+          class="cp-btn flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 ${t.id === activeId ? 'border-sky-500 bg-sky-500/10' : 'border-transparent'}">
+          <span class="w-9 h-9 rounded-full border border-white/30 shadow" style="background:${t.swatch}"></span>
+          <span class="text-[10px] font-bold leading-tight text-center">${t.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function applyTheme(id) {
+      const t = THEMES.find(x => x.id === id) || THEMES[0];
       const htmlEl = document.documentElement;
       const bodyEl = document.body;
       const sunIcon = document.getElementById('themeIconSun');
       const moonIcon = document.getElementById('themeIconMoon');
+      const isDark = t.base === 'dark';
 
-      if (mode === 'dark') {
-        htmlEl.classList.add('dark');
-        bodyEl.classList.remove('carplay-wallpaper-light');
-        bodyEl.classList.add('carplay-wallpaper-dark');
-        if (sunIcon) sunIcon.classList.remove('hidden');
-        if (moonIcon) moonIcon.classList.add('hidden');
-      } else {
-        htmlEl.classList.remove('dark');
-        bodyEl.classList.remove('carplay-wallpaper-dark');
-        bodyEl.classList.add('carplay-wallpaper-light');
-        if (sunIcon) sunIcon.classList.add('hidden');
-        if (moonIcon) moonIcon.classList.remove('hidden');
-      }
-      try { localStorage.setItem(STORAGE_KEYS.THEME, mode); } catch (e) {}
+      htmlEl.classList.toggle('dark', isDark);
+      htmlEl.setAttribute('data-theme', t.id);
+      bodyEl.classList.toggle('carplay-wallpaper-dark', isDark);
+      bodyEl.classList.toggle('carplay-wallpaper-light', !isDark);
+      if (sunIcon) sunIcon.classList.toggle('hidden', !isDark);
+      if (moonIcon) moonIcon.classList.toggle('hidden', isDark);
+
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', t.meta);
+
+      renderThemePicker(t.id);
+      try { localStorage.setItem(STORAGE_KEYS.THEME, t.id); } catch (e) {}
     }
 
     function toggleTheme() {
-      const isDark = document.documentElement.classList.contains('dark');
-      const next = isDark ? 'light' : 'dark';
-      applyTheme(next);
-      showToast(next === 'dark' ? 'CarPlay Gece Modu Aktif' : 'CarPlay Gündüz Modu Aktif');
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const idx = THEMES.findIndex(x => x.id === current);
+      const next = THEMES[(idx + 1) % THEMES.length];
+      applyTheme(next.id);
+      showToast('Tema: ' + next.name);
     }
 
     // -----------------------------------------------------------------------
@@ -1243,7 +1688,207 @@
       }
     }
 
-    function playStreamItem(item, queueList = null, autoSwitchDashboard = false) {
+    // -----------------------------------------------------------------------
+    // AYARLAR + DONMA ÖNLEME + KALİTE
+    // -----------------------------------------------------------------------
+    const SETTINGS_KEY = 'ctv_pro_settings';
+    const DEFAULT_SETTINGS = { quality: 'auto', buffer: 'stable', sharpen: 'off', fit: 'contain', autoReconnect: true, uiSize: '2' };
+    let appSettings = Object.assign({}, DEFAULT_SETTINGS);
+
+    const SETTING_OPTIONS = {
+      quality: [['auto', 'Otomatik'], ['high', 'En Yüksek'], ['1080', '1080p'], ['720', '720p'], ['480', '480p'], ['low', 'En Düşük']],
+      buffer: [['low', 'Hızlı'], ['balanced', 'Dengeli'], ['stable', 'Kararlı']],
+      sharpen: [['off', 'Kapalı'], ['vivid', 'Canlı'], ['soft', 'Keskin'], ['strong', 'Çok Keskin']],
+      fit: [['contain', 'Sığdır'], ['cover', 'Doldur'], ['fill', 'Uzat']],
+      autoReconnect: [['true', 'Açık'], ['false', 'Kapalı']],
+      uiSize: [['1', 'Normal'], ['2', 'Büyük'], ['3', 'Çok Büyük']]
+    };
+    const QUALITY_SHORT = { auto: 'OTO', high: 'MAX', '1080': '1080p', '720': '720p', '480': '480p', low: 'MİN' };
+    const QUALITY_ORDER = ['auto', 'high', '1080', '720', '480', 'low'];
+
+    let reconnectAttempts = 0;
+    let stallRecoveries = 0;
+    let currentLevelHeight = 0;
+    let watchdogTimer = null;
+    let watchdogToken = -1;
+    let wdLastTime = -1;
+    let wdStallStart = 0;
+
+    function loadSettings() {
+      try {
+        const o = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+        if (o && typeof o === 'object') appSettings = Object.assign({}, DEFAULT_SETTINGS, o);
+      } catch (e) {}
+    }
+
+    function saveSettings() {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); } catch (e) {}
+    }
+
+    function applySettings() {
+      const h = document.documentElement;
+      ['1', '2', '3'].forEach(n => h.classList.toggle('ui-size-' + n, String(appSettings.uiSize) === n));
+      ['contain', 'cover', 'fill'].forEach(n => h.classList.toggle('fit-' + n, appSettings.fit === n));
+      ['off', 'vivid', 'soft', 'strong'].forEach(n => h.classList.toggle('sharpen-' + n, appSettings.sharpen === n));
+      applyQualityToHls();
+      updateStreamBadge();
+    }
+
+    function renderSettingsControls() {
+      Object.keys(SETTING_OPTIONS).forEach(key => {
+        const el = document.getElementById('set_' + key);
+        if (!el) return;
+        const cur = String(appSettings[key]);
+        el.innerHTML = SETTING_OPTIONS[key].map(opt => `
+          <button type="button" onclick="setSetting('${key}', '${opt[0]}')"
+            class="cp-btn flex-1 min-w-[4.5rem] px-3 py-2.5 rounded-xl text-xs font-extrabold transition ${cur === opt[0] ? 'bg-sky-500 text-white shadow-md' : 'bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-200'}">${opt[1]}</button>
+        `).join('');
+      });
+    }
+
+    function setSetting(key, value) {
+      appSettings[key] = key === 'autoReconnect' ? (value === 'true') : value;
+      saveSettings();
+      applySettings();
+      renderSettingsControls();
+      if (key === 'buffer' && activeStreamItem && hlsInstance) retryCurrentChannel(); // tampon ayarı yeni bağlantıda geçerli
+    }
+
+    function resetAppSettings() {
+      appSettings = Object.assign({}, DEFAULT_SETTINGS);
+      saveSettings();
+      applySettings();
+      renderSettingsControls();
+      showToast('Ayarlar varsayılana döndü');
+    }
+
+    function cycleQuality() {
+      if (!hlsInstance) { showToast('Bu yayında kalite otomatik seçilir'); return; }
+      const idx = QUALITY_ORDER.indexOf(appSettings.quality);
+      const next = QUALITY_ORDER[(idx + 1) % QUALITY_ORDER.length];
+      setSetting('quality', next);
+      const label = (SETTING_OPTIONS.quality.find(o => o[0] === next) || [])[1] || next;
+      showToast('Kalite: ' + label);
+    }
+
+    function updateStreamBadge() {
+      if (!activeStreamItem) return;
+      if (activeStreamItem.type === 'radio') {
+        setText('streamTypeBadge', `${activeStreamItem.freq || 'FM'} • STEREO`);
+        return;
+      }
+      const h = currentLevelHeight ? currentLevelHeight + 'p' : 'HLS';
+      setText('streamTypeBadge', `CANLI TV • ${h} • ${QUALITY_SHORT[appSettings.quality] || 'OTO'}`);
+    }
+
+    function applyQualityToHls() {
+      if (!hlsInstance || !hlsInstance.levels || !hlsInstance.levels.length) return;
+      const levels = hlsInstance.levels;
+      const order = levels.map((l, i) => ({ i: i, h: l.height || 0, b: l.bitrate || 0 })).sort((a, b) => (a.h - b.h) || (a.b - b.b));
+      const q = appSettings.quality;
+      let idx = -1;
+      if (q === 'high') idx = order[order.length - 1].i;
+      else if (q === 'low') idx = order[0].i;
+      else if (/^\d+$/.test(q) && !order.every(o => !o.h)) {
+        const target = parseInt(q, 10);
+        let best = null;
+        order.forEach(o => { if (o.h <= target) best = o; });
+        idx = (best || order[0]).i;
+      }
+      try {
+        hlsInstance.autoLevelCapping = -1;
+        hlsInstance.currentLevel = idx; // -1 = otomatik
+      } catch (e) {}
+    }
+
+    function getHlsConfig() {
+      const base = {
+        enableWorker: true,
+        lowLatencyMode: false,
+        capLevelToPlayerSize: false,
+        abrEwmaDefaultEstimate: 5000000,
+        abrBandWidthFactor: 0.9,
+        abrBandWidthUpFactor: 0.65,
+        startFragPrefetch: true,
+        maxBufferHole: 0.5,
+        nudgeMaxRetry: 8,
+        manifestLoadingMaxRetry: 4,
+        levelLoadingMaxRetry: 4,
+        fragLoadingMaxRetry: 6
+      };
+      const modes = {
+        low: { maxBufferLength: 10, maxMaxBufferLength: 20, liveSyncDurationCount: 2, backBufferLength: 10 },
+        balanced: { maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 3, backBufferLength: 30 },
+        stable: { maxBufferLength: 60, maxMaxBufferLength: 120, maxBufferSize: 120 * 1000 * 1000, liveSyncDurationCount: 5, backBufferLength: 30 }
+      };
+      return Object.assign(base, modes[appSettings.buffer] || modes.stable);
+    }
+
+    // --- Takılma bekçisi: yayın ~7 sn ilerlemezse kendiliğinden toparlar ---
+    function stopWatchdog() {
+      if (watchdogTimer) { clearInterval(watchdogTimer); watchdogTimer = null; }
+      watchdogToken = -1;
+    }
+
+    function startWatchdog(token) {
+      stopWatchdog();
+      watchdogToken = token;
+      wdLastTime = -1;
+      wdStallStart = 0;
+      watchdogTimer = setInterval(() => {
+        if (token !== playToken) { stopWatchdog(); return; }
+        if (!appSettings.autoReconnect || videoEl.paused || videoEl.ended || document.hidden) {
+          wdStallStart = 0;
+          wdLastTime = videoEl.currentTime;
+          return;
+        }
+        const t = videoEl.currentTime;
+        if (Math.abs(t - wdLastTime) < 0.05) {
+          if (!wdStallStart) wdStallStart = Date.now();
+          else if (Date.now() - wdStallStart > 7000) { wdStallStart = 0; recoverStall(token); }
+        } else {
+          wdStallStart = 0;
+        }
+        wdLastTime = t;
+      }, 1500);
+    }
+
+    function recoverStall(token) {
+      if (!activeStreamItem || token !== playToken) return;
+      stallRecoveries++;
+      showToast('Yayın takıldı, toparlanıyor...');
+      if (hlsInstance && stallRecoveries % 3 !== 0) {
+        try {
+          if (stallRecoveries % 3 === 1) {
+            hlsInstance.recoverMediaError();
+            hlsInstance.startLoad();
+          } else {
+            const pos = hlsInstance.liveSyncPosition; // canlı uca atla
+            if (pos && isFinite(pos)) videoEl.currentTime = pos;
+            hlsInstance.startLoad();
+          }
+          const p = videoEl.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+          return;
+        } catch (e) {}
+      }
+      playStreamItem(activeStreamItem, playableQueue, false, true);
+    }
+
+    function handleStreamFailure(token, msg) {
+      if (token !== playToken || !activeStreamItem) return;
+      if (appSettings.autoReconnect && reconnectAttempts < 5) {
+        reconnectAttempts++;
+        showPlayerOverlay(`${activeStreamItem.name} yeniden bağlanıyor (${reconnectAttempts}/5)...`);
+        setTimeout(() => {
+          if (token === playToken && activeStreamItem) playStreamItem(activeStreamItem, playableQueue, false, true);
+        }, 2500);
+      } else {
+        showPlayerOverlay(msg, { error: true });
+      }
+    }
+
+    function playStreamItem(item, queueList = null, autoSwitchDashboard = false, isRetry = false) {
       if (!item || !item.url) return;
 
       const resolvedSaved = getSavedEntry(item);
@@ -1282,15 +1927,19 @@
         setText('radioTitle', activeStreamItem.name);
         setText('radioSubtitle', `${activeStreamItem.category} • Dijital Radyo Yayını`);
         setText('radioCoverBadge', activeStreamItem.badge || 'FM');
-        setText('streamTypeBadge', `${activeStreamItem.freq || 'FM'} • STEREO`);
+        updateStreamBadge();
       } else {
         if (radioVis) radioVis.classList.add('hidden');
-        setText('streamTypeBadge', 'CANLI TV • HLS');
+        updateStreamBadge();
       }
 
       playToken++;
       const token = playToken;
       hlsRecoverCount = 0;
+      if (!isRetry) reconnectAttempts = 0;
+      stallRecoveries = 0;
+      currentLevelHeight = 0;
+      stopWatchdog();
 
       destroyHlsSafely();
       resetVideoElement();
@@ -1301,11 +1950,7 @@
 
       try {
         if (isHlsStream && window.Hls && typeof Hls.isSupported === 'function' && Hls.isSupported()) {
-          const hls = new Hls({
-            enableWorker: true,
-            lowLatencyMode: false,
-            backBufferLength: 30
-          });
+          const hls = new Hls(getHlsConfig());
           hlsInstance = hls;
 
           hls.on(Hls.Events.MEDIA_ATTACHED, () => {
@@ -1315,6 +1960,7 @@
 
           hls.on(Hls.Events.MANIFEST_PARSED, () => {
             if (token !== playToken) return;
+            applyQualityToHls();
             tryAutoPlay(token);
           });
 
@@ -1330,7 +1976,7 @@
               hls.recoverMediaError();
               return;
             }
-            showPlayerOverlay(failMsg, { error: true });
+            handleStreamFailure(token, failMsg);
           });
 
           hls.attachMedia(videoEl);
@@ -2162,6 +2808,19 @@
           action: () => openSettingsModal(),
           svg: `<path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>`
         }
+      ,
+        {
+          title: 'Güncelle',
+          gradient: 'from-amber-400 via-orange-500 to-rose-600',
+          action: () => checkAndApplyUpdate(),
+          svg: `<path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>`
+        },
+        {
+          title: 'Temalar',
+          gradient: 'from-violet-500 via-fuchsia-500 to-pink-600',
+          action: () => openSettingsModal(),
+          svg: `<circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>`
+        }
       ];
 
       const container = document.getElementById('appGridContainer');
@@ -2565,6 +3224,8 @@
     function openSettingsModal() {
       const modal = document.getElementById('settingsModal');
       if (modal) modal.classList.remove('hidden');
+      renderSettingsControls();
+      refreshUpdateUi();
     }
 
     function closeSettingsModal() {
@@ -2594,6 +3255,8 @@
       videoEl.volume = 0.9;
 
       videoEl.addEventListener('playing', () => {
+        reconnectAttempts = 0;
+        if (watchdogToken !== playToken) startWatchdog(playToken);
         hidePlayerOverlay();
         updatePlayPauseUI(true);
         requestWakeLock();
@@ -2605,9 +3268,13 @@
         setMediaSessionState('paused');
       });
       videoEl.addEventListener('volumechange', updateMuteUI);
+      videoEl.addEventListener('resize', () => {
+        currentLevelHeight = videoEl.videoHeight || 0;
+        updateStreamBadge();
+      });
       videoEl.addEventListener('error', () => {
         if (!activeStreamItem || !videoEl.getAttribute('src')) return;
-        showPlayerOverlay(`${activeStreamItem.name} oynatılamadı. Yayın URL adresini kontrol edin.`, { error: true });
+        handleStreamFailure(playToken, `${activeStreamItem.name} oynatılamadı. Yayın URL adresini kontrol edin.`);
       });
     }
 
@@ -2632,6 +3299,9 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      if (window.__CTV_OVERRIDE_ACTIVE) return; // güncelleme çerçevede çalışıyor
+      loadSettings();
+      applySettings();
       loadState();
       bindPlayerEvents();
       bindGlobalUiEvents();
@@ -2645,6 +3315,12 @@
       renderQuickChannelList();
       updateMuteUI();
       updatePlayPauseUI(false);
+      refreshUpdateUi();
+
+      if (window.innerHeight < 520) {
+        const kb = document.getElementById('carplayTouchKeyboard');
+        if (kb) kb.classList.add('hidden');
+      }
 
       if (activeStreamItem) {
         playStreamItem(activeStreamItem, [...savedTV, ...savedRadio], false);
