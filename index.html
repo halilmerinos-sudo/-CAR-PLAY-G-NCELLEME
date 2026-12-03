@@ -16,7 +16,7 @@
       try {
         if (window.parent !== window) return; // zaten çerçevenin içindeyiz
         var KEY_HTML = 'ctv_pro_update_html', KEY_META = 'ctv_pro_update_meta';
-        var FILE_V = '2026.12.02.3';
+        var FILE_V = '2026.12.02.4';
         if (/[?&]reset(=|&|$)/.test(location.search)) {
           localStorage.removeItem(KEY_HTML); localStorage.removeItem(KEY_META);
           return;
@@ -273,8 +273,6 @@
       #radioCoverOuter { width: 56px !important; height: 56px !important; margin-bottom: 6px !important; }
       #eqBarsContainer { height: 26px !important; margin-bottom: 8px !important; }
       #radioSubtitle { margin-bottom: 8px !important; }
-      #carplayTouchKeyboard { padding-top: 4px !important; }
-      #carplayTouchKeyboard button { height: 30px !important; font-size: 12px !important; }
       #searchView, #channelBrowserView { padding: 8px !important; }
       #appGridView h1 { font-size: 16px !important; }
     }
@@ -681,7 +679,6 @@
       <!-- Tür Filtre Sekmeleri + M3U Kısayolu -->
       <div class="flex items-center justify-between gap-2 shrink-0">
         <div id="searchFilterPills" class="flex items-center gap-1.5 overflow-x-auto cp-scroll"></div>
-        <button type="button" onclick="toggleTouchKeyboard()" title="Dokunmatik klavyeyi göster / gizle" class="cp-btn ml-auto px-3 py-1.5 rounded-xl bg-slate-200/80 dark:bg-white/10 text-xs font-extrabold shrink-0">⌨ Klavye</button>
         <button type="button" onclick="openSourceModal()" class="cp-btn px-3 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-xs font-extrabold shrink-0">
           M3U / Xtream
         </button>
@@ -692,13 +689,6 @@
       <!-- Arama Sonuçları Listesi -->
       <div id="searchResultsGrid" class="flex-1 overflow-y-auto cp-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pr-1 content-start"></div>
 
-      <!-- Araç İçi Dokunmatik Türkçe Klavye -->
-      <div id="carplayTouchKeyboard" class="pt-2 border-t border-slate-200/70 dark:border-white/10 shrink-0 space-y-1">
-        <div class="grid grid-cols-10 gap-1 px-2 sm:px-8" id="kbRow0"></div>
-        <div class="grid grid-cols-12 gap-1" id="kbRow1"></div>
-        <div class="grid grid-cols-11 gap-1 px-2 sm:px-5" id="kbRow2"></div>
-        <div class="grid grid-cols-12 gap-1" id="kbRow3"></div>
-      </div>
     </section>
 
     <!-- =================================================================== -->
@@ -993,7 +983,7 @@
     // -----------------------------------------------------------------------
     // GÜNCELLEME (GitHub Pages'ten yeni kodu indir ve uygula)
     // -----------------------------------------------------------------------
-    const APP_VERSION = '2026.12.02.3';
+    const APP_VERSION = '2026.12.02.4';
     const UPDATE_DEFAULT_URL = 'https://halilmerinos-sudo.github.io/-CAR-PLAY-G-NCELLEME/';
     const UPDATE_KEYS = { URL: 'ctv_pro_update_url', HTML: 'ctv_pro_update_html', META: 'ctv_pro_update_meta' };
     let updateBusy = false;
@@ -1696,15 +1686,30 @@
       if (overlay) overlay.classList.add('hidden');
     }
 
+    let mutedByAutoplay = false;
+
+    // Her kanal / radyo geçişinde sesi aç (kapatmayı yalnızca kullanıcı yapar)
+    function ensureSoundOn() {
+      mutedByAutoplay = false;
+      videoEl.muted = false;
+      if (videoEl.volume < 0.05) videoEl.volume = 0.9;
+      const slider = document.getElementById('volumeSlider');
+      if (slider) slider.value = String(videoEl.volume);
+      updateMuteUI();
+    }
+
     function tryAutoPlay(token) {
       const p = videoEl.play();
       if (p && typeof p.catch === 'function') {
         p.catch(err => {
           if (token !== playToken) return;
           if (err && err.name === 'AbortError') return;
-          // Tarayıcı sesli otomatik oynatmayı engelledi: sessiz dene
+          // Tarayıcı sesli otomatik oynatmayı engelledi (ekrana hiç dokunulmamış): önce sessiz başlat,
+          // ilk dokunuşta sesi kendiliğinden aç
           videoEl.muted = true;
+          mutedByAutoplay = true;
           updateMuteUI();
+          showToast('Sesi açmak için ekrana dokunun');
           const p2 = videoEl.play();
           if (p2 && typeof p2.catch === 'function') {
             p2.catch(() => {
@@ -1965,6 +1970,7 @@
       playToken++;
       const token = playToken;
       hlsRecoverCount = 0;
+      if (!isRetry) ensureSoundOn();
       if (!isRetry) reconnectAttempts = 0;
       stallRecoveries = 0;
       currentLevelHeight = 0;
@@ -2123,7 +2129,15 @@
     }
 
     function toggleMute() {
-      videoEl.muted = !videoEl.muted;
+      mutedByAutoplay = false; // kullanıcının kararı: artık kendiliğinden açma
+      if (videoEl.muted || videoEl.volume === 0) {
+        videoEl.muted = false;
+        if (videoEl.volume < 0.05) videoEl.volume = 0.9;
+        const slider = document.getElementById('volumeSlider');
+        if (slider) slider.value = String(videoEl.volume);
+      } else {
+        videoEl.muted = true;
+      }
       updateMuteUI();
     }
 
@@ -2194,7 +2208,7 @@
         return;
       }
 
-      const discovered = DISCOVERY_CATALOG.find(c => c.id === id) || remoteResults.find(c => c.id === id);
+      const discovered = DISCOVERY_CATALOG.find(c => c.id === id) || remoteResults.find(c => c.id === id) || trTvList.find(c => c.id === id);
       if (discovered) {
         const saved = saveChannelToMemory(discovered, true);
         if (saved) {
@@ -2373,73 +2387,6 @@
       renderSearchResults();
     }
 
-    function buildTurkishTouchKeyboard() {
-      const row0Keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
-      const row1Keys = ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'];
-      const row2Keys = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'];
-      const row3Keys = ['Z', 'X', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', '⌫', 'BOŞLUK'];
-
-      const makeKeyBtn = (label) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-
-        if (label === '⌫') {
-          btn.textContent = '⌫';
-          btn.title = 'Sil';
-          btn.className = 'cp-btn h-10 sm:h-11 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-600 dark:text-rose-300 font-extrabold text-sm flex items-center justify-center';
-          btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            searchQuery = searchQuery.slice(0, -1);
-            const inp = document.getElementById('carplaySearchInput');
-            if (inp) inp.value = searchQuery;
-            renderSearchResults();
-          });
-        } else if (label === 'BOŞLUK') {
-          btn.textContent = 'Boşluk';
-          btn.className = 'cp-btn col-span-2 h-10 sm:h-11 rounded-xl bg-slate-300/80 dark:bg-white/15 hover:bg-slate-400/70 dark:hover:bg-white/25 font-extrabold text-xs flex items-center justify-center';
-          btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (!searchQuery.endsWith(' ') && searchQuery.length > 0) {
-              searchQuery += ' ';
-              const inp = document.getElementById('carplaySearchInput');
-              if (inp) inp.value = searchQuery;
-              renderSearchResults();
-            }
-          });
-        } else {
-          btn.textContent = label;
-          btn.className = 'cp-btn h-10 sm:h-11 rounded-xl bg-white/90 dark:bg-white/10 hover:bg-sky-500 hover:text-white border border-slate-300/60 dark:border-white/10 font-extrabold text-xs sm:text-sm flex items-center justify-center transition';
-          btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            searchQuery += label;
-            const inp = document.getElementById('carplaySearchInput');
-            if (inp) inp.value = searchQuery;
-            renderSearchResults();
-          });
-        }
-        return btn;
-      };
-
-      const r0 = document.getElementById('kbRow0');
-      const r1 = document.getElementById('kbRow1');
-      const r2 = document.getElementById('kbRow2');
-      const r3 = document.getElementById('kbRow3');
-      if (!r0 || !r1 || !r2 || !r3) return;
-
-      r0.innerHTML = '';
-      r1.innerHTML = '';
-      r2.innerHTML = '';
-      r3.innerHTML = '';
-
-      row0Keys.forEach(k => r0.appendChild(makeKeyBtn(k)));
-      row1Keys.forEach(k => r1.appendChild(makeKeyBtn(k)));
-      row2Keys.forEach(k => r2.appendChild(makeKeyBtn(k)));
-      row3Keys.forEach(k => r3.appendChild(makeKeyBtn(k)));
-    }
-
     function renderSearchFilterPills() {
       const filters = ['Tümü', 'TV', 'Radyo', 'Hafızamdakiler'];
       const container = document.getElementById('searchFilterPills');
@@ -2460,11 +2407,6 @@
       searchFilter = f;
       renderSearchFilterPills();
       renderSearchResults();
-    }
-
-    function toggleTouchKeyboard() {
-      const kb = document.getElementById('carplayTouchKeyboard');
-      if (kb) kb.classList.toggle('hidden');
     }
 
     function toggleAddChannelDrawer() {
@@ -2572,7 +2514,14 @@
       };
     }
 
-    function wantsRemoteSearch() {
+    // Türkiye TV listesi (iptv-org ülke listesi; yalnızca TR)
+    const TR_TV_URL = 'https://iptv-org.github.io/iptv/countries/tr.m3u';
+    let trTvList = [];
+    let trTvLoaded = false;
+    let trTvLoading = false;
+    let trTvError = false;
+
+    function wantsRemoteSearch() { // Türkiye radyoları
       if (activeView !== 'search') return false;
       if (searchFilter === 'TV' || searchFilter === 'Hafızamdakiler') return false;
       const q = searchQuery.trim();
@@ -2580,18 +2529,67 @@
       return q.length === 0 || q.length >= 2; // 'Radyo' sekmesi: boşken Türkiye'nin popüler radyoları
     }
 
+    function wantsTrTv() { // Türkiye TV kanalları
+      if (activeView !== 'search') return false;
+      if (searchFilter === 'Radyo' || searchFilter === 'Hafızamdakiler') return false;
+      return searchFilter === 'TV' || searchQuery.trim().length >= 2;
+    }
+
+    async function ensureTrTv() {
+      if (!wantsTrTv() || trTvLoaded || trTvLoading) return;
+      trTvLoading = true;
+      trTvError = false;
+      updateSearchStatus();
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15000);
+      try {
+        const res = await fetch(TR_TV_URL, { signal: ctrl.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const seen = new Set();
+        const out = [];
+        parseM3UContent(text).forEach(it => {
+          if (it.type === 'radio') return; // radyolar ayrı kaynaktan geliyor
+          if (location.protocol === 'https:' && !/^https:/i.test(it.url)) return;
+          const key = normalizeTr(it.name) + '|' + it.url;
+          if (seen.has(key)) return;
+          seen.add(key);
+          out.push({
+            id: 'trtv-' + hashText(it.url).replace(/[^a-zA-Z0-9-]/g, ''),
+            name: it.name,
+            category: it.category && it.category !== 'IPTV' ? it.category : 'TV',
+            type: 'tv',
+            badge: it.name.replace(/[^a-zA-Z0-9ÇĞİÖŞÜçğıöşü]/g, '').slice(0, 4).toUpperCase() || 'TV',
+            color: it.color,
+            url: it.url
+          });
+        });
+        trTvList = out.slice(0, 600);
+        trTvLoaded = true;
+      } catch (e) {
+        trTvError = true;
+      } finally {
+        clearTimeout(timer);
+        trTvLoading = false;
+      }
+      updateSearchStatus();
+      if (activeView === 'search') renderSearchResults(true);
+    }
+
     function updateSearchStatus() {
       const el = document.getElementById('searchStatusLine');
       if (!el) return;
       let msg = '';
-      if (remoteLoading) msg = '🔎 Çevrimiçi radyolar aranıyor...';
-      else if (remoteError && wantsRemoteSearch()) msg = '⚠ Çevrimiçi radyo araması şu an yapılamadı (internet bağlantısını kontrol edin)';
-      else if (wantsRemoteSearch() && remoteQueryDone === searchQuery.trim()) msg = `📻 ${remoteResults.length} çevrimiçi radyo bulundu • ★ ile hafızaya ekleyin`;
+      if (remoteLoading || trTvLoading) msg = '🔎 Türkiye yayınları aranıyor...';
+      else if (wantsRemoteSearch() && remoteError) msg = '⚠ Radyo araması şu an yapılamadı (internet bağlantısını kontrol edin)';
+      else if (wantsTrTv() && trTvError && !trTvList.length) msg = '⚠ Türkiye TV listesi indirilemedi';
+      else if (wantsRemoteSearch() && remoteQueryDone === searchQuery.trim()) msg = `🇹🇷 ${remoteResults.length} Türkiye radyosu bulundu • ★ ile hafızaya ekleyin`;
       el.textContent = msg;
       el.classList.toggle('hidden', !msg);
     }
 
     function scheduleRemoteSearch() {
+      ensureTrTv();
       clearTimeout(remoteTimer);
       if (!wantsRemoteSearch()) {
         remoteToken++;
@@ -2616,15 +2614,14 @@
       const common = '&hidebroken=true&order=clickcount&reverse=true';
       const namePart = q ? 'name=' + encodeURIComponent(q) : '';
       try {
-        const [trList, allList] = await Promise.all([
-          rbFetch(`/json/stations/search?${namePart}&countrycode=TR&limit=40${common}`),
-          q ? rbFetch(`/json/stations/search?${namePart}&limit=40${common}`).catch(() => []) : Promise.resolve([])
-        ]);
+        // Yalnızca Türkiye (countrycode=TR)
+        const trList = await rbFetch(`/json/stations/search?${namePart}&countrycode=TR&limit=60${common}`);
         if (token !== remoteToken) return;
 
         const seen = new Set();
         const out = [];
-        [...trList, ...allList].forEach((st, i) => {
+        trList.forEach((st, i) => {
+          if (String(st.countrycode || '').toUpperCase() !== 'TR') return;
           const m = mapRbStation(st, i);
           if (!m) return;
           const key = normalizeTr(m.name);
@@ -2664,6 +2661,15 @@
 
       if (wantsRemoteSearch() && (searchQuery.trim() ? true : remoteQueryDone === '')) {
         remoteResults.forEach(item => {
+          const key = normalizeTr(item.url || item.name);
+          if (!map.has(key)) {
+            map.set(key, { ...item, isFavorite: false, _fromMemory: false });
+          }
+        });
+      }
+
+      if (wantsTrTv()) {
+        trTvList.forEach(item => {
           const key = normalizeTr(item.url || item.name);
           if (!map.has(key)) {
             map.set(key, { ...item, isFavorite: false, _fromMemory: false });
@@ -2712,10 +2718,10 @@
         grid.innerHTML = `
           <div class="col-span-full py-5 px-4 text-center text-slate-400 space-y-2">
             <p class="text-sm font-extrabold text-slate-700 dark:text-slate-200">
-              ${remoteLoading ? 'Çevrimiçi radyolar aranıyor...' : (qNorm ? `"${esc(searchQuery)}" için TV veya Radyo bulunamadı` : 'Hafızada henüz kayıtlı TV veya Radyo yok')}
+              ${(remoteLoading || trTvLoading) ? 'Türkiye yayınları aranıyor...' : (qNorm ? `"${esc(searchQuery)}" için TV veya Radyo bulunamadı` : 'Hafızada henüz kayıtlı TV veya Radyo yok')}
             </p>
             <p class="text-xs max-w-md mx-auto">
-              Klavyeden veya arama kutusundan <strong>TRT</strong>, <strong>Radyo</strong>, <strong>FM</strong>, <strong>Spor</strong> veya <strong>Müzik</strong> yazarak yayın arayabilir, oynatabilir ve <strong>★</strong> ile hafızanıza ekleyebilirsiniz.
+              Arama kutusuna <strong>TRT</strong>, <strong>Radyo</strong>, <strong>FM</strong>, <strong>Spor</strong> veya <strong>Müzik</strong> yazarak yayın arayabilir, oynatabilir ve <strong>★</strong> ile hafızanıza ekleyebilirsiniz.
             </p>
           </div>
         `;
@@ -3428,6 +3434,16 @@
         setMediaSessionState('paused');
       });
       videoEl.addEventListener('volumechange', updateMuteUI);
+
+      // Sayfa açılışında tarayıcı sesi engellediyse, ilk dokunuşta sesi aç
+      const unmuteOnGesture = (e) => {
+        if (!mutedByAutoplay) return;
+        if (e && e.target && e.target.closest && e.target.closest('#muteBtn')) return;
+        mutedByAutoplay = false;
+        videoEl.muted = false;
+        updateMuteUI();
+      };
+      ['pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, unmuteOnGesture, true));
       videoEl.addEventListener('resize', () => {
         currentLevelHeight = videoEl.videoHeight || 0;
         updateStreamBadge();
@@ -3472,18 +3488,12 @@
       updateClock();
       setInterval(updateClock, 10000);
 
-      buildTurkishTouchKeyboard();
       updateMemoryCounts();
       renderRecentDock();
       renderQuickChannelList();
       updateMuteUI();
       updatePlayPauseUI(false);
       refreshUpdateUi();
-
-      if (window.innerHeight < 520) {
-        const kb = document.getElementById('carplayTouchKeyboard');
-        if (kb) kb.classList.add('hidden');
-      }
 
       if (activeStreamItem) {
         playStreamItem(activeStreamItem, [...savedTV, ...savedRadio], false);
